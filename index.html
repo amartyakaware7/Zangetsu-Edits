@@ -1063,11 +1063,12 @@
 				<h2 class="section-title">Selected Edits</h2>
 			</div>
 			<div class="edits-grid" id="edits-root">
+				<!-- Card 1: edits/edit7.mp4 -->
 				<div class="edit-card">
 					<div class="edit-card-inner">
 						<div class="edit-video-wrap">
-							<video preload="metadata" poster="images/thumb1.jpg" playsinline>
-								<source src="edits/edit1.mp4" type="video/mp4" />
+							<video preload="metadata" poster="images/thumb7.jpg" playsinline>
+								<source src="edits/edit7.mp4" type="video/mp4" />
 							</video>
 							<div class="edit-play-overlay"><div class="play-icon"><i class="fas fa-play"></i></div></div>
 						</div>
@@ -1077,10 +1078,11 @@
 						</div>
 					</div>
 				</div>
+				<!-- Card 2: edits/edit2.mp4, thumbnail from original edit1 -->
 				<div class="edit-card">
 					<div class="edit-card-inner">
 						<div class="edit-video-wrap">
-							<video preload="metadata" poster="images/thumb2.jpg" playsinline>
+							<video preload="metadata" poster="images/thumb1-original.jpg" playsinline>
 								<source src="edits/edit2.mp4" type="video/mp4" />
 							</video>
 							<div class="edit-play-overlay"><div class="play-icon"><i class="fas fa-play"></i></div></div>
@@ -1091,20 +1093,22 @@
 						</div>
 					</div>
 				</div>
+				<!-- Card 3: edits/edit1.mp4 -->
 				<div class="edit-card">
 					<div class="edit-card-inner">
-						<div class="edit-video-wrap square">
-							<video preload="metadata" poster="images/thumb3.jpg" playsinline>
-								<source src="edits/edit3.mp4" type="video/mp4" />
+						<div class="edit-video-wrap">
+							<video preload="metadata" poster="images/thumb1.jpg" playsinline>
+								<source src="edits/edit1.mp4" type="video/mp4" />
 							</video>
 							<div class="edit-play-overlay"><div class="play-icon"><i class="fas fa-play"></i></div></div>
 						</div>
 						<div class="edit-card-info">
 							<h3>Edit #3</h3>
-							<span>1:1 &bull; Square</span>
+							<span>16:9 &bull; Landscape</span>
 						</div>
 					</div>
 				</div>
+				<!-- Card 4: edits/edit4.mp4 -->
 				<div class="edit-card">
 					<div class="edit-card-inner">
 						<div class="edit-video-wrap">
@@ -1119,6 +1123,7 @@
 						</div>
 					</div>
 				</div>
+				<!-- Card 5: edits/edit5.mp4 -->
 				<div class="edit-card">
 					<div class="edit-card-inner">
 						<div class="edit-video-wrap square">
@@ -1133,6 +1138,7 @@
 						</div>
 					</div>
 				</div>
+				<!-- Card 6: edits/edit6.mp4 -->
 				<div class="edit-card">
 					<div class="edit-card-inner">
 						<div class="edit-video-wrap">
@@ -1144,6 +1150,21 @@
 						<div class="edit-card-info">
 							<h3>Edit #6</h3>
 							<span>16:9 &bull; Landscape</span>
+						</div>
+					</div>
+				</div>
+				<!-- Card 7: edits/edit3.mp4 -->
+				<div class="edit-card">
+					<div class="edit-card-inner">
+						<div class="edit-video-wrap square">
+							<video preload="metadata" poster="images/thumb3.jpg" playsinline>
+								<source src="edits/edit3.mp4" type="video/mp4" />
+							</video>
+							<div class="edit-play-overlay"><div class="play-icon"><i class="fas fa-play"></i></div></div>
+						</div>
+						<div class="edit-card-info">
+							<h3>Edit #7</h3>
+							<span>1:1 &bull; Square</span>
 						</div>
 					</div>
 				</div>
@@ -1660,8 +1681,14 @@
 			});
 		}
 
-		// ---- Video Playback: hover plays with sound (muted until the page is clicked once) ----
+		// ---- Video Playback: hover plays, sound turns on after any click on the page ----
 		if (!prefersReducedMotion) {
+			var soundUnlocked = false;
+			function unlockSound() { soundUnlocked = true; }
+			document.addEventListener('click', unlockSound, true);
+			document.addEventListener('keydown', unlockSound, true);
+			document.addEventListener('touchstart', unlockSound, true);
+
 			document.querySelectorAll('.edit-card').forEach(function(card) {
 				var video = card.querySelector('video');
 				var overlay = card.querySelector('.edit-play-overlay');
@@ -1670,18 +1697,25 @@
 				function showOverlay() { if (overlay) overlay.style.display = 'flex'; }
 				function hideOverlay() { if (overlay) overlay.style.display = 'none'; }
 
-				card.addEventListener('mouseenter', function() {
+				function playVideo() {
 					video.volume = 1;
-					video.muted = false;
+					video.muted = !soundUnlocked;
 					var p = video.play();
 					if (p && p.catch) {
 						p.catch(function() {
-							// Sound not allowed yet (no click on the page so far): play muted
 							video.muted = true;
 							video.play().catch(function(){});
 						});
 					}
 					hideOverlay();
+				}
+
+				card.addEventListener('mouseenter', playVideo);
+
+				card.addEventListener('click', function() {
+					soundUnlocked = true;
+					video.muted = false;
+					playVideo();
 				});
 
 				card.addEventListener('mouseleave', function() {
