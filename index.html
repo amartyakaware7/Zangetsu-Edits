@@ -980,7 +980,144 @@
 			.hero-content > * { opacity: 1 !important; transform: none !important; }
 			.intro-image-wrap, .work-image-wrap, .about-bg-img { will-change: auto; }
 		}
-	</style>
+	
+
+		.edits-three {
+			position: absolute; inset: 0; z-index: 0;
+			width: 100%; height: 100%;
+			display: block;
+			pointer-events: none;
+		}
+		.edits-section > .edits-header,
+		.edits-section > .works {
+			position: relative; z-index: 1;
+		}
+
+		/* ========================================
+		   WORKS WHEEL (EDITS SHOWCASE)
+		   ======================================== */
+  .works {
+    --background: #0a0a0a;
+    --foreground: #f5f5f5;
+    --muted: #1f1f1f;
+    --muted-foreground: #a3a3a3;
+    --shadow: rgba(0, 0, 0, 0.6);
+  }
+
+  .works, .works * { box-sizing: border-box; }
+
+
+  .works {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .stage {
+    position: absolute;
+    inset: 0;
+    cursor: grab;
+    touch-action: pan-x;
+    outline: none;
+  }
+  .stage:active { cursor: grabbing; }
+  .stage:focus-visible { outline: 2px solid var(--foreground); outline-offset: -4px; }
+
+  .wheel {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform-style: preserve-3d;
+  }
+
+  .card {
+    position: absolute;
+    display: block;
+    backface-visibility: hidden;
+  }
+
+  .face {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 8px;
+    background: var(--muted);
+    box-shadow: 0 18px 40px -18px var(--shadow);
+  }
+
+  .face video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+  }
+
+  .label,
+  .front-title {
+    position: absolute;
+    pointer-events: none;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .label {
+    inset: 0;
+    display: grid;
+    place-items: center;
+  }
+  .front-title {
+    top: 50%;
+    left: 8%;
+    transform: translateY(-50%);
+    opacity: 0;
+  }
+
+  .index {
+    position: absolute;
+    top: 7.5%;
+    right: 2.5%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    text-align: right;
+    line-height: 1.75;
+    color: var(--muted-foreground);
+  }
+  .index button {
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .index button:focus-visible { outline: 1px solid var(--foreground); outline-offset: 2px; }
+  .index button.on { color: var(--foreground); font-weight: 500; }
+
+  .mute-state {
+    position: absolute;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--background) 80%, transparent);
+    color: var(--muted-foreground);
+    font-size: 0.8rem;
+    pointer-events: none;
+    white-space: nowrap;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  .mute-state[hidden] { display: none; }
+</style>
 </head>
 
 <body class="is-preload">
@@ -1058,117 +1195,414 @@
 
 		<!-- Edits Showcase -->
 		<section class="edits-section" id="edits-section">
+			<canvas class="edits-three" id="edits-three-canvas" aria-hidden="true"></canvas>
 			<div class="edits-header reveal">
 				<span class="section-label">Showcase</span>
 				<h2 class="section-title">Selected Edits</h2>
 			</div>
-			<div class="edits-grid" id="edits-root">
-				<!-- Card 1: edits/edit7.mp4 -->
-				<div class="edit-card">
-					<div class="edit-card-inner">
-						<div class="edit-video-wrap">
-							<video preload="metadata" poster="images/thumb7.jpg" playsinline>
-								<source src="edits/edit7.mp4" type="video/mp4" />
-							</video>
-							<div class="edit-play-overlay"><div class="play-icon"><i class="fas fa-play"></i></div></div>
-						</div>
-						<div class="edit-card-info">
-							<h3>Edit #1</h3>
-							<span>16:9 &bull; Landscape</span>
-						</div>
-					</div>
+			<div class="works" id="works">
+				<div class="stage" id="stage" tabindex="0" role="listbox" aria-label="Edits">
+					<div class="wheel" id="wheel"></div>
 				</div>
-				<!-- Card 2: edits/edit2.mp4, thumbnail from original edit1 -->
-				<div class="edit-card">
-					<div class="edit-card-inner">
-						<div class="edit-video-wrap">
-							<video preload="metadata" poster="images/thumb1-original.jpg" playsinline>
-								<source src="edits/edit2.mp4" type="video/mp4" />
-							</video>
-							<div class="edit-play-overlay"><div class="play-icon"><i class="fas fa-play"></i></div></div>
-						</div>
-						<div class="edit-card-info">
-							<h3>Edit #2</h3>
-							<span>16:9 &bull; Landscape</span>
-						</div>
-					</div>
-				</div>
-				<!-- Card 3: edits/edit1.mp4 -->
-				<div class="edit-card">
-					<div class="edit-card-inner">
-						<div class="edit-video-wrap">
-							<video preload="metadata" poster="images/thumb1.jpg" playsinline>
-								<source src="edits/edit1.mp4" type="video/mp4" />
-							</video>
-							<div class="edit-play-overlay"><div class="play-icon"><i class="fas fa-play"></i></div></div>
-						</div>
-						<div class="edit-card-info">
-							<h3>Edit #3</h3>
-							<span>16:9 &bull; Landscape</span>
-						</div>
-					</div>
-				</div>
-				<!-- Card 4: edits/edit4.mp4 -->
-				<div class="edit-card">
-					<div class="edit-card-inner">
-						<div class="edit-video-wrap">
-							<video preload="metadata" poster="images/thumb4.jpg" playsinline>
-								<source src="edits/edit4.mp4" type="video/mp4" />
-							</video>
-							<div class="edit-play-overlay"><div class="play-icon"><i class="fas fa-play"></i></div></div>
-						</div>
-						<div class="edit-card-info">
-							<h3>Edit #4</h3>
-							<span>16:9 &bull; Landscape</span>
-						</div>
-					</div>
-				</div>
-				<!-- Card 5: edits/edit5.mp4 -->
-				<div class="edit-card">
-					<div class="edit-card-inner">
-						<div class="edit-video-wrap square">
-							<video preload="metadata" poster="images/thumb5.jpg" playsinline>
-								<source src="edits/edit5.mp4" type="video/mp4" />
-							</video>
-							<div class="edit-play-overlay"><div class="play-icon"><i class="fas fa-play"></i></div></div>
-						</div>
-						<div class="edit-card-info">
-							<h3>Edit #5</h3>
-							<span>1:1 &bull; Square</span>
-						</div>
-					</div>
-				</div>
-				<!-- Card 6: edits/edit6.mp4 -->
-				<div class="edit-card">
-					<div class="edit-card-inner">
-						<div class="edit-video-wrap">
-							<video preload="metadata" poster="images/thumb6.jpg" playsinline>
-								<source src="edits/edit6.mp4" type="video/mp4" />
-							</video>
-							<div class="edit-play-overlay"><div class="play-icon"><i class="fas fa-play"></i></div></div>
-						</div>
-						<div class="edit-card-info">
-							<h3>Edit #6</h3>
-							<span>16:9 &bull; Landscape</span>
-						</div>
-					</div>
-				</div>
-				<!-- Card 7: edits/edit3.mp4 -->
-				<div class="edit-card">
-					<div class="edit-card-inner">
-						<div class="edit-video-wrap square">
-							<video preload="metadata" poster="images/thumb3.jpg" playsinline>
-								<source src="edits/edit3.mp4" type="video/mp4" />
-							</video>
-							<div class="edit-play-overlay"><div class="play-icon"><i class="fas fa-play"></i></div></div>
-						</div>
-						<div class="edit-card-info">
-							<h3>Edit #7</h3>
-							<span>1:1 &bull; Square</span>
-						</div>
-					</div>
-				</div>
+				<div class="label" id="label"></div>
+				<div class="front-title" id="frontTitle"></div>
+				<div class="mute-state" id="muteState" hidden>Muted · click to unmute</div>
+				<ol class="index" id="index"></ol>
 			</div>
+			<script>
+(function () {
+(() => {
+  /* ---------- Config ---------- */
+  const LABEL = "Edits";
+
+  // Nine videos in the edits/ folder, one per card.
+  // Change the extension if your files are not .mp4.
+  const ITEMS = [
+    { title: "Edit 1", video: "edits/edit1.mp4" },
+    { title: "Edit 2", video: "edits/edit2.mp4" },
+    { title: "Edit 3", video: "edits/edit3.mp4" },
+    { title: "Edit 4", video: "edits/edit4.mp4" },
+    { title: "Edit 5", video: "edits/edit5.mp4" },
+    { title: "Edit 6", video: "edits/edit6.mp4" },
+    { title: "Edit 7", video: "edits/edit7.mp4" },
+    { title: "Edit 8", video: "edits/edit8.mp4" },
+    { title: "Edit 9", video: "edits/edit9.mp4" },
+  ];
+
+  // Thumbnail frame: seek to this share of the video's length (capped in seconds).
+  const THUMB_SHARE = 0.2;
+  const THUMB_MAX_SEC = 2;
+
+  /* ---------- Geometry (same tuning as the React original) ---------- */
+  const CARD_H = 0.38;
+  const CARD_MAX_W = 0.34;
+  const CARD_RATIO = 1.45;
+  const STEP = 40;
+  const DRUM = 2.22;
+  const LENS = 2.7;
+  const RING_R = 1.14;
+  const BOW = 1.82;
+  const TITLE = 0.124;
+  const INDEX = 0.04;
+  const CULL = 1.6;
+
+  const WHEEL_UNITS = 900;
+  const DRAG_UNITS = 420;
+  const SETTLE = 140;
+  const EASE = 0.12;
+  const CLICK_SLOP = 6; // pixels a press may move and still count as a click
+
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const rad = (deg) => (deg * Math.PI) / 180;
+
+  // How far left the arc has carried something turned `drumDeg` off the front.
+  const bowAt = (drumDeg, bow) => -bow * (1 - Math.cos(rad(drumDeg)));
+
+  // Ring terms fall away as m -> 1; drum terms are zero while the ring is up.
+  function place(ringDeg, drumDeg, ringR, drumR, bow, m) {
+    return (
+      `translateX(${m * bowAt(drumDeg, bow)}px)` +
+      ` rotateZ(${(1 - m) * ringDeg}deg) translateY(${-(1 - m) * ringR}px)` +
+      ` rotateX(${m * drumDeg}deg) translateZ(${m * drumR}px)`
+    );
+  }
+
+  /* ---------- Elements ---------- */
+  const stage = document.getElementById("stage");
+  const wheel = document.getElementById("wheel");
+  const labelEl = document.getElementById("label");
+  const frontTitle = document.getElementById("frontTitle");
+  const muteState = document.getElementById("muteState");
+  const indexEl = document.getElementById("index");
+
+  labelEl.textContent = LABEL;
+  labelEl.style.opacity = "1";
+  frontTitle.style.opacity = "0";
+
+  const count = ITEMS.length;
+  const last = Math.max(count - 1, 0);
+  const cards = [];
+  const videos = [];
+  const navButtons = [];
+
+  // Seek to the thumbnail frame so a paused video shows a still image.
+  function seekThumb(video) {
+    if (!Number.isFinite(video.duration)) return;
+    video.currentTime = Math.min(video.duration * THUMB_SHARE, THUMB_MAX_SEC);
+  }
+
+  ITEMS.forEach((item, i) => {
+    const el = document.createElement("div");
+    el.className = "card";
+    el.id = `works-wheel-${i}`;
+    el.setAttribute("role", "option");
+    el.setAttribute("aria-selected", "false");
+    el.setAttribute("aria-label", item.title);
+
+    const face = document.createElement("span");
+    face.className = "face";
+
+    let video = null;
+    if (item.video) {
+      video = document.createElement("video");
+      video.src = item.video;
+      video.loop = true;
+      video.playsInline = true;
+      video.preload = "auto";
+      video.setAttribute("aria-hidden", "true");
+      // Show a frame as the resting thumbnail once the length is known.
+      video.addEventListener("loadedmetadata", () => seekThumb(video));
+      face.appendChild(video);
+    }
+
+    el.appendChild(face);
+    wheel.appendChild(el);
+    cards.push(el);
+    videos.push(video);
+
+    const li = document.createElement("li");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = item.title;
+    btn.addEventListener("click", () => to(i + 1));
+    li.appendChild(btn);
+    indexEl.appendChild(li);
+    navButtons.push(btn);
+  });
+
+  /* ---------- Motion state ---------- */
+  let turn = 0;          // where the wheel is now
+  let target = 0;        // where it is heading
+  let activeIdx = -1;    // item at the front
+  let focusIdx = -1;     // item whose video should be playing (-1 = none)
+  let settleTimer = 0;
+  let dragY = null;
+  let moved = 0;         // pixels the current press has moved, to tell a click from a drag
+
+  let reduced = false;
+  const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  reduced = motionQuery.matches;
+  motionQuery.addEventListener("change", (e) => { reduced = e.matches; });
+
+  const to = (next) => {
+    target = clamp(next, 0, last + 1);
+  };
+
+  /* ---------- Audio ---------- */
+  let userMuted = false;   // the visitor's choice, toggled by clicking the wheel
+  let primed = false;
+
+  function updateMuteState() {
+    muteState.hidden = !userMuted;
+  }
+
+  // Play the focused video with sound, unless the visitor has muted it.
+  // If the browser refuses sound, play muted; the next click retries.
+  function playWithSound(video) {
+    video.muted = userMuted;
+    const p = video.play();
+    if (p && p.catch) {
+      p.catch(() => {
+        video.muted = true;
+        video.play().catch(() => {});
+      });
+    }
+  }
+
+  // Only the focused video plays; every other video is paused and shows its thumbnail.
+  function setFocus(idx) {
+    if (idx === focusIdx) return;
+    focusIdx = idx;
+    videos.forEach((v, j) => {
+      if (v && j !== idx && !v.paused) {
+        v.pause();
+        seekThumb(v);
+      }
+    });
+    const v = idx >= 0 ? videos[idx] : null;
+    if (v) {
+      // Scrolled to: restart from the beginning, not from the thumbnail frame.
+      v.currentTime = 0;
+      playWithSound(v);
+    }
+  }
+
+  // Safari only lets a video start inside a click or key press. Starting each
+  // video once here (muted, so nothing is heard) and pausing it again lets
+  // later scroll-triggered plays start with sound.
+  function primeVideos() {
+    videos.forEach((v, j) => {
+      if (!v || j === focusIdx) return;
+      v.muted = true;
+      const p = v.play();
+      if (p && p.then) {
+        p.then(() => {
+          if (j !== focusIdx) {
+            v.pause();
+            seekThumb(v);
+          }
+        }).catch(() => {});
+      }
+    });
+  }
+
+  function unprimedGesture() {
+    if (!primed) {
+      primed = true;
+      primeVideos();
+    }
+  }
+
+  // Click toggles mute. If the browser had blocked sound and the focused video
+  // is playing muted, the first click turns sound on instead of muting.
+  function toggleMute() {
+    const v = focusIdx >= 0 ? videos[focusIdx] : null;
+    if (!userMuted && v && v.muted) {
+      playWithSound(v);
+      return;
+    }
+    userMuted = !userMuted;
+    videos.forEach((x) => { if (x) x.muted = userMuted; });
+    if (v && !userMuted && v.paused) playWithSound(v);
+    updateMuteState();
+  }
+
+  /* ---------- Metrics ---------- */
+  let M = null;
+
+  function layout() {
+    const w = stage.clientWidth;
+    const h = stage.clientHeight;
+    if (!h) return;
+
+    const cardW = Math.min(h * CARD_H * CARD_RATIO, w * CARD_MAX_W);
+    const cardH = cardW / CARD_RATIO;
+    const drumR = cardH * DRUM;
+    const ringR = cardH * RING_R;
+    const ringScale = count
+      ? clamp((((2 * Math.PI * ringR) / count) * 0.82) / (cardW || 1), 0.16, 1)
+      : 1;
+
+    M = {
+      cardW,
+      cardH,
+      ringR,
+      ringScale,
+      drumR,
+      bow: cardH * BOW,
+      depth: cardH * LENS,
+      title: cardH * TITLE,
+      index: cardH * INDEX,
+    };
+
+    stage.style.perspective = `${M.depth}px`;
+    labelEl.style.fontSize = `${M.title}px`;
+    frontTitle.style.fontSize = `${M.title}px`;
+    muteState.style.fontSize = `${Math.max(M.title * 0.55, 11)}px`;
+    indexEl.style.fontSize = `${M.index}px`;
+
+    cards.forEach((el) => {
+      el.style.width = `${cardW}px`;
+      el.style.height = `${cardH}px`;
+      el.style.marginLeft = `${-cardW / 2}px`;
+      el.style.marginTop = `${-cardH / 2}px`;
+    });
+  }
+
+  /* ---------- Active item bookkeeping ---------- */
+  function setActive(idx) {
+    if (idx === activeIdx) return;
+    activeIdx = idx;
+    cards.forEach((el, i) => el.setAttribute("aria-selected", String(i === idx)));
+    navButtons.forEach((b, i) => b.classList.toggle("on", i === idx));
+    stage.setAttribute("aria-activedescendant", `works-wheel-${idx}`);
+    frontTitle.textContent = ITEMS[idx] ? ITEMS[idx].title : "";
+  }
+
+  /* ---------- One rAF pass: ease, then write every transform ---------- */
+  function draw() {
+    requestAnimationFrame(draw);
+    if (!M) return;
+
+    const gap = target - turn;
+    if (Math.abs(gap) < 0.0005) turn = target;
+    else turn += gap * (reduced ? 1 : EASE);
+
+    const t = turn;
+    const m = clamp(t, 0, 1);
+    const pos = Math.max(0, t - 1);
+
+    // Pull the drum back so its front face lands on the picture plane.
+    wheel.style.transform = `translateZ(${-m * M.drumR}px)`;
+
+    for (let i = 0; i < count; i++) {
+      const d = i - pos;
+      const drumDeg = d * STEP;
+      const card = cards[i];
+
+      card.style.transform = place(
+        d * (360 / count),
+        drumDeg,
+        M.ringR,
+        M.drumR,
+        M.bow,
+        m
+      );
+      // Culled by distance, not angle, so the far side never piles onto the vanishing point.
+      card.style.opacity = m > 0.5 && Math.abs(d) > CULL ? "0" : "1";
+      card.style.zIndex = String(Math.round(100 - Math.abs(d) * 2));
+
+      const face = card.firstElementChild;
+      face.style.transform = `scale(${lerp(M.ringScale, 1, m)})`;
+    }
+
+    labelEl.style.opacity = String(1 - m);
+    frontTitle.style.opacity = String(m);
+
+    const near = clamp(Math.round(pos), 0, last);
+    setActive(near);
+
+    // In the ring nothing plays. Once the drum is open, the front item plays.
+    setFocus(m > 0.5 ? near : -1);
+  }
+
+  /* ---------- Input ---------- */
+  // Native listener so the wheel can be cancelled while it still has somewhere to go.
+  // The wheel only takes the scroll while the section is centred on screen.
+  // It stops the event here so the page's smooth scroller never sees it, and
+  // lets the event through again once the cards are finished in that direction.
+  const centred = () => {
+    const r = stage.getBoundingClientRect();
+    const mid = window.innerHeight / 2;
+    return r.top < mid && r.bottom > mid;
+  };
+
+  stage.addEventListener(
+    "wheel",
+    (event) => {
+      if (!centred()) return;
+      const atStart = target <= 0 && event.deltaY < 0;
+      const atEnd = target >= last + 1 && event.deltaY > 0;
+      if (atStart || atEnd) return; // cards finished: the page scrolls on
+
+      event.preventDefault();
+      event.stopPropagation();
+      to(target + event.deltaY / WHEEL_UNITS);
+      // Settle onto an item once the gesture goes quiet.
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(() => to(Math.round(target)), SETTLE);
+    },
+    { passive: false }
+  );
+
+  stage.addEventListener("pointerdown", (event) => {
+    dragY = event.clientY;
+    moved = 0;
+    stage.setPointerCapture(event.pointerId);
+  });
+
+  stage.addEventListener("pointermove", (event) => {
+    if (dragY === null) return;
+    moved += Math.abs(event.clientY - dragY);
+    to(target + (dragY - event.clientY) / DRAG_UNITS);
+    dragY = event.clientY;
+  });
+
+  const endDrag = () => {
+    dragY = null;
+    if (target > 1) to(Math.round(target));
+  };
+  stage.addEventListener("pointerup", endDrag);
+  stage.addEventListener("pointercancel", endDrag);
+
+  // A press that barely moved is a click: toggle mute.
+  stage.addEventListener("click", () => {
+    if (moved > CLICK_SLOP) return;
+    toggleMute();
+  });
+
+  stage.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowDown") to(Math.round(target) + 1);
+    else if (event.key === "ArrowUp") to(Math.round(target) - 1);
+    else if (event.key === "m" || event.key === "M") toggleMute();
+    else return;
+    event.preventDefault();
+  });
+
+  // The first click or key press anywhere is the gesture browsers need.
+  document.addEventListener("pointerdown", unprimedGesture, true);
+  document.addEventListener("keydown", unprimedGesture, true);
+
+  /* ---------- Boot ---------- */
+  const ro = new ResizeObserver(layout);
+  ro.observe(stage);
+  layout();
+  updateMuteState();
+  requestAnimationFrame(draw);
+})();
+})();
+			</script>
 		</section>
 
 		<!-- About Section -->
@@ -1180,8 +1614,8 @@
 			<div class="about-inner reveal">
 				<span class="section-label">About Me</span>
 				<div class="accent-divider" style="margin-left:auto;margin-right:auto;"></div>
-				<h2>The Editor Behind Zangetsu</h2>
-				<p>Hi, I'm the editor behind Zangetsu Edits. I specialize in creating high-quality short-form and long-form videos that are designed to capture attention and tell compelling stories. From football highlights and anime edits to movies, gaming, and cinematic content, I focus on smooth transitions, creative storytelling, precise pacing, and immersive sound design. Every project is approached with attention to detail and a commitment to delivering content that exceeds expectations.</p>
+				<h2>Creator Behind Zangetsu Edits</h2>
+				<p>I'm Amartya Kaware, a student and video editor with over three years of experience, operating as Zangetsu Edits. I also work as a web designer and vibe coder, which lets me bring a technical eye to the way content is presented and shared. My editing focuses on high-quality short-form and long-form videos built to capture attention and tell compelling stories. From football highlights and anime edits to movies, gaming, and cinematic content, I concentrate on smooth transitions, creative storytelling, precise pacing, and immersive sound design. Every project gets careful attention to detail and a commitment to exceeding expectations.</p>
 			</div>
 		</section>
 
@@ -1485,9 +1919,11 @@
 
 		// ---- Three.js Hero Scene ----
 		initThreeScene();
+		initThreeScene('edits-three-canvas', { fade: false });
 
-		function initThreeScene() {
-			var canvas = document.getElementById('three-canvas');
+		function initThreeScene(canvasId, opts) {
+			var fade = !(opts && opts.fade === false);
+			var canvas = document.getElementById(canvasId || 'three-canvas');
 			if (!canvas || typeof THREE === 'undefined') return;
 
 			// Check WebGL support
@@ -1497,11 +1933,13 @@
 			if (!gl) return;
 
 			var scene = new THREE.Scene();
-			var camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+			var viewW = function() { return fade ? window.innerWidth : (canvas.clientWidth || window.innerWidth); };
+			var viewH = function() { return fade ? window.innerHeight : (canvas.clientHeight || window.innerHeight); };
+			var camera = new THREE.PerspectiveCamera(60, viewW() / viewH(), 0.1, 1000);
 			camera.position.z = 5;
 
 			var renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
-			renderer.setSize(window.innerWidth, window.innerHeight);
+			renderer.setSize(viewW(), viewH(), false);
 			renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
 			// Lights
@@ -1592,12 +2030,17 @@
 			}, { passive: true });
 
 			// Animation loop
+			var editsInView = true;
+			if (!fade && 'IntersectionObserver' in window) {
+				new IntersectionObserver(function(entries) { editsInView = entries[0].isIntersecting; }).observe(canvas);
+			}
 			var clock = new THREE.Clock();
 			var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 			function animate() {
 				requestAnimationFrame(animate);
 				if (prefersReducedMotion) return;
+				if (!fade && !editsInView) return;
 
 				var elapsed = clock.getElapsedTime();
 
@@ -1624,7 +2067,7 @@
 
 				// Scroll-based fade
 				var heroProgress = Math.min(scrollY / window.innerHeight, 1);
-				var heroOpacity = 1 - heroProgress;
+				var heroOpacity = fade ? 1 - heroProgress : 1;
 				geometries.forEach(function(m) { m.material.opacity = heroOpacity * (m.material.opacity > 0.5 ? 0.12 : 0.15); });
 				particleMat.opacity = 0.5 * heroOpacity;
 
@@ -1634,9 +2077,9 @@
 
 			// Resize
 			window.addEventListener('resize', function() {
-				camera.aspect = window.innerWidth / window.innerHeight;
+				camera.aspect = viewW() / viewH();
 				camera.updateProjectionMatrix();
-				renderer.setSize(window.innerWidth, window.innerHeight);
+				renderer.setSize(viewW(), viewH(), false);
 			});
 		}
 
